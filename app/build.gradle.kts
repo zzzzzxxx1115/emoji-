@@ -49,9 +49,9 @@ create("release") {
 // Keystore 文件路径（项目根目录下）
 storeFile = file("zxapp.keystore")
 // Keystore 密码
-storePassword = "111515"
+storePassword = "***"
 // 密钥别名
-keyAlias = "zxapp"
+keyAlias = "***"
 // 密钥密码
 keyPassword = "111515"
 // 禁用 V1 签名（JAR 签名，安全性较低）
