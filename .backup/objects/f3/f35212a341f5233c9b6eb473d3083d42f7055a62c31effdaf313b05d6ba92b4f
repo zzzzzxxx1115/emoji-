@@ -1,0 +1,626 @@
+package com.myzxapp.emoji;
+
+import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.PixelFormat;
+import android.graphics.Rect;
+import android.graphics.drawable.Drawable;
+import android.os.Handler;
+import android.os.Looper;
+import android.text.Spanned;
+import android.text.TextPaint;
+import android.widget.Toast;
+
+import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
+import androidx.emoji2.text.EmojiCompat;
+import androidx.emoji2.text.EmojiSpan;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+
+/**
+ * 自定义 Drawable：在背景上随机平铺 Emoji，并支持动态设置背景颜色。
+ *
+ * <p>使用 Emoji2（EmojiCompat）解决新 Emoji 在旧系统上显示空白的问题。
+ * 由于 {@link Canvas#drawText(CharSequence, int, int, float, float)} 无法自动渲染
+ * {@link EmojiCompat#process(CharSequence)} 返回的 {@link Spanned}
+ * （其中的 {@link EmojiSpan} 会被忽略导致绘制空白），因此这里手动处理并绘制 EmojiSpan。
+ *
+ * <p>排放参数参考 {@code BubbleBackgroundView}：
+ * <ul>
+ *     <li>最多 {@link #MAX_BUBBLES} 个 Emoji</li>
+ *     <li>每个 Emoji 最多尝试 {@link #PLACE_TRIES} 次</li>
+ *     <li>半径范围 {@code [mMinRadius, mMaxRadius]}，其中 {@code mMaxRadius = min(w, h)/8}</li>
+ *     <li>气泡间距用固定 dp 的 padding（负值表示允许重叠）</li>
+ *     <li>半径先随机，再夹紧到不超出边界</li>
+ * </ul>
+ */
+public class EmojiBackgroundDrawable extends Drawable {
+
+    private static final String TAG = "EmojiBackgroundDrawable";
+
+    // ==================== 配置常量（参考 BubbleBackgroundView） ====================
+
+    /** 最多放置的 Emoji 数量 */
+    private static final int MAX_BUBBLES = 2000;
+
+    /** 每个 Emoji 尝试放置的最大次数 */
+    private static final int PLACE_TRIES = 20;
+
+    /** 气泡间距（dp），负值表示允许重叠。参考 BubbleBackgroundView 的 -4dp */
+    private static final float PADDING_DP = -4f;
+
+    /** Emoji 最小半径（dp） */
+    private static final float MIN_RADIUS_DP = 6f;
+
+    /** Emoji 最大半径占屏幕短边的比例（{@code min(w,h)/8 = 0.125}） */
+    private static final float MAX_RADIUS_DIVISOR = 8f;
+
+    // ==================== Emoji 数据源 ====================
+
+    /** 所有可用 Emoji（直接使用 Emoji 字符，源文件需为 UTF-8 编码） */
+    public static final String[] EMOJI_LIST = {
+            "😀", "😁", "😂", "😃", "😄", "😅", "😆", "😇", "😉", "😊",
+            "🙂", "🙃", "🤣", "🫠", "☺️", "😍", "😘", "😗", "😙", "😚",
+            "🤩", "🥰", "🥲", "😋", "😛", "😜", "😝", "🤤", "🤪", "🤔",
+            "🤗", "🤫", "🤭", "🫡", "🫢", "🫣", "😏", "😐", "😑", "😒",
+            "🙄", "😮‍💨", "😶", "😶‍🌫️", "🙂‍↔️", "🙂‍↕️", "😬", "🤐", "🤥", "🤨",
+            "🫥", "🫨", "😌", "😔", "😪", "😴", "🤤", "😹", "😵", "😵‍💫",
+            "😷", "🤒", "🤕", "🤢", "🤧", "🤮", "🤯", "🥴", "🥵", "🥶",
+            "🥳", "🥺", "🫩", "😎", "🤓", "🧐", "☹️", "😓", "😕", "😖",
+            "😞", "😟", "😢", "😣", "😥", "😦", "😧", "😨", "😩", "😫",
+            "😭", "😮", "😯", "😰", "😱", "😲", "😳", "🙁", "🥱", "🥹",
+            "🫤", "🫪", "🤡", "😠", "😡", "😤", "🤬"
+    };
+
+    // ==================== 成员变量 ====================
+
+    /** 应用级 Context，避免内存泄漏 */
+    private final Context context;
+
+    /** 随机数生成器 */
+    private final Random random = new Random();
+
+    /** 绘制 Emoji 用的画笔（带抗锯齿） */
+    private final TextPaint emojiPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+
+    /** 主线程 Handler，用于将结果切回主线程 */
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+
+    /** 单线程执行器，用于异步计算布局 */
+    private final ExecutorService executor = Executors.newSingleThreadExecutor();
+
+    /** 当前已放置的 Emoji 列表 */
+    private final List<EmojiItem> emojis = new ArrayList<>();
+
+    /** 最小半径（px） */
+    private float mMinRadius;
+
+    /** 最大半径（px） */
+    private float mMaxRadius;
+
+    /** 气泡间距（px，负值允许重叠） */
+    private float mPadding;
+
+    /** 视图宽度 */
+    private int viewWidth;
+
+    /** 视图高度 */
+    private int viewHeight;
+
+    /** 当前正在执行的布局任务，用于取消 */
+    private Future<?> currentLayoutTask;
+
+    /** 布局完成监听器 */
+    private OnLayoutCompleteListener layoutCompleteListener;
+
+    /** 当前背景颜色（ARGB） */
+    private int backgroundColor;
+
+    /** EmojiCompat 初始化状态监听器，初始化完成后触发重绘 */
+    private EmojiCompat.InitCallback emojiInitCallback;
+
+    /** {@link #processEmoji} 出错时只弹一次 Toast，避免刷屏 */
+    private boolean emojiProcessErrorShown = false;
+
+    // ==================== 构造 ====================
+
+    /**
+     * 构造 Emoji 背景 Drawable。
+     *
+     * @param context 任意 Context，内部自动取 ApplicationContext
+     */
+    public EmojiBackgroundDrawable(Context context) {
+        this.context = context.getApplicationContext();
+        float density = context.getResources().getDisplayMetrics().density;
+        mMinRadius = MIN_RADIUS_DP * density;
+        mPadding = PADDING_DP * density;
+        emojiPaint.setTextAlign(Paint.Align.CENTER);
+
+        int bg;
+        try {
+            bg = ContextCompat.getColor(context, R.color.rootBackgroundColor);
+        } catch (Throwable t) {
+            bg = Color.BLACK;
+        }
+        backgroundColor = bg;
+
+        // 注册 EmojiCompat 初始化回调：初始化完成 / 失败时重绘一次
+        registerEmojiCompatCallback();
+    }
+
+    /** @return 应用级 Context */
+    private Context getContext() {
+        return context;
+    }
+
+    /**
+     * 设置布局完成监听器。
+     *
+     * @param listener 布局完成回调
+     */
+    public void setOnLayoutCompleteListener(OnLayoutCompleteListener listener) {
+        this.layoutCompleteListener = listener;
+    }
+
+    // ==================== Toast 辅助 ====================
+
+    /**
+     * 在主线程弹 Toast（短提示）。
+     *
+     * @param msg 提示内容
+     */
+    private void toast(String msg) {
+        mainHandler.post(() -> Toast.makeText(context, msg, Toast.LENGTH_SHORT).show());
+    }
+
+    // ==================== EmojiCompat ====================
+
+    /**
+     * 注册 EmojiCompat 初始化回调。
+     *
+     * <p>EmojiCompat 的初始化是异步的。如果应用启动时立刻绘制，可能还处于 LOADING
+     * 状态，此时 {@code process()} 不会生效。注册回调后，在初始化成功时主动重绘一次。
+     */
+    private void registerEmojiCompatCallback() {
+        try {
+            EmojiCompat emojiCompat = EmojiCompat.get();
+            emojiInitCallback =
+                    new EmojiCompat.InitCallback() {
+@Override
+                        public void onInitialized() {
+                            toast(getContext().getString(R.string.emoji_compat_init_ok));
+                            mainHandler.post(() -> invalidateSelf());
+                        }
+                        @Override
+                        public void onFailed(Throwable throwable) {
+                            toast(
+                                    getContext()
+                                            .getString(
+                                                    R.string.emoji_compat_init_fail,
+                                                    throwable));
+                        }
+                    };
+            emojiCompat.registerInitCallback(emojiInitCallback);
+        } catch (Throwable t) {
+            // EmojiCompat 未初始化或依赖缺失时，忽略即可
+            toast(
+                    getContext()
+                            .getString(
+                                    R.string.emoji_compat_callback_register_fail, t));
+        }
+        }
+    }
+
+    /** @return EmojiCompat 是否已成功加载并可用 */
+    private boolean isEmojiCompatReady() {
+        try {
+            return EmojiCompat.get().getLoadState() == EmojiCompat.LOAD_STATE_SUCCEEDED;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    /**
+     * 用 EmojiCompat 处理 Emoji 字符串。
+     *
+     * <p>如果 EmojiCompat 已就绪，返回带 {@link EmojiSpan} 的 {@link Spanned}；
+     * 否则返回原始字符串，保证不会崩溃。
+     *
+     * @param emoji 原始 Emoji 字符串
+     * @return 处理后的 CharSequence，保证非 null
+     */
+    private CharSequence processEmoji(String emoji) {
+        if (emoji == null) {
+            return "";
+        }
+        if (isEmojiCompatReady()) {
+            try {
+                return EmojiCompat.get().process(emoji);
+            } catch (Throwable t) {
+                // 只弹一次，避免 draw() 里每个 emoji 都弹
+                if (!emojiProcessErrorShown) {
+                    emojiProcessErrorShown = true;
+                    toast("EmojiCompat.process 失败：" + t);
+                }
+            }
+        }
+        return emoji;
+    }
+
+    // ==================== 背景颜色 ====================
+
+    /**
+     * 设置背景颜色。
+     *
+     * @param color ARGB 颜色值
+     */
+    public void setBackgroundColor(int color) {
+        this.backgroundColor = color;
+        invalidateSelf();
+    }
+
+    /**
+     * 通过颜色资源 ID 设置背景颜色。
+     *
+     * @param colorRes 颜色资源 ID
+     */
+    public void setBackgroundColorRes(int colorRes) {
+        this.backgroundColor = ContextCompat.getColor(getContext(), colorRes);
+        invalidateSelf();
+    }
+
+    /** @return 当前背景颜色（ARGB） */
+    public int getBackgroundColor() {
+        return backgroundColor;
+    }
+
+    // ==================== 导出为 Bitmap ====================
+
+    /**
+     * 将当前 Emoji 背景绘制为一张 Bitmap。
+     *
+     * <p>用于分享、导出等场景。绘制结果与屏幕显示一致（含背景色和全部 Emoji）。
+     *
+     * @return 当前视图尺寸的 ARGB_8888 Bitmap；若视图尚未布局（宽高为 0）则返回 null
+     */
+    public Bitmap toBitmap() {
+        if (viewWidth <= 0 || viewHeight <= 0) {
+            return null;
+        }
+        Bitmap bitmap =
+                Bitmap.createBitmap(
+                        viewWidth, viewHeight, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(bitmap);
+        // 先画背景色
+        canvas.drawColor(backgroundColor);
+
+        // 复用同一套绘制逻辑（draw() 方法内部已经包含背景色，这里再画一次也无妨）
+        draw(canvas);
+        return bitmap;
+    }
+
+    // ==================== Drawable 生命周期 ====================
+
+    @Override
+    protected void onBoundsChange(Rect bounds) {
+        super.onBoundsChange(bounds);
+        if (bounds.width() > 0 && bounds.height() > 0) {
+            viewWidth = bounds.width();
+            viewHeight = bounds.height();
+            // 参考 BubbleBackgroundView：maxRadius = min(w, h) / 8
+            mMaxRadius = Math.min(viewWidth, viewHeight) / MAX_RADIUS_DIVISOR;
+            if (mMaxRadius < mMinRadius) {
+                mMaxRadius = mMinRadius;
+            }
+            regenerateLayoutAsync();
+        }
+    }
+
+    /** 手动触发重新生成布局（例如长按刷新） */
+    public void refreshLayout() {
+        if (viewWidth > 0 && viewHeight > 0) {
+            regenerateLayoutAsync();
+        }
+    }
+
+    // ==================== 布局算法 ====================
+
+    /**
+     * 重叠判定：参考 BubbleBackgroundView 的 {@code dist < r1 + r2 + padding}。
+     *
+     * @param a       第一个 Emoji
+     * @param b       第二个 Emoji
+     * @param padding 负值表示允许重叠，正值表示要求间隔
+     * @return true 表示两者重叠
+     */
+    private boolean isOverlap(EmojiItem a, EmojiItem b, float padding) {
+        float dx = a.x - b.x;
+        float dy = a.y - b.y;
+        float dist = (float) Math.hypot(dx, dy);
+        return dist < (a.size + b.size) + padding;
+    }
+
+    /** 异步重新生成布局（会取消正在进行的旧任务） */
+    private void regenerateLayoutAsync() {
+        if (EMOJI_LIST.length == 0) {
+            if (layoutCompleteListener != null) {
+                mainHandler.post(() -> layoutCompleteListener.onLayoutComplete(0, 0));
+            }
+            return;
+        }
+
+        // 取消上一个还没完成的任务
+        if (currentLayoutTask != null && !currentLayoutTask.isDone()) {
+            currentLayoutTask.cancel(true);
+        }
+
+        final int w = viewWidth;
+        final int h = viewHeight;
+        final float minR = mMinRadius;
+        final float maxR = mMaxRadius;
+        final float padding = mPadding;
+        final int maxBubbles = MAX_BUBBLES;
+        final int placeTries = PLACE_TRIES;
+
+        currentLayoutTask =
+                executor.submit(
+                        () -> {
+                            List<EmojiItem> newItems = new ArrayList<>();
+                            Random rand = new Random();
+
+                            int placedCount = 0;
+
+                            // 参考 BubbleBackgroundView：最多尝试 MAX_BUBBLES 次
+                            for (int i = 0; i < maxBubbles; i++) {
+                                if (Thread.currentThread().isInterrupted()) {
+                                    notifyLayoutResult(maxBubbles, placedCount);
+                                    return newItems;
+                                }
+
+                                boolean ok = false;
+                                EmojiItem candidate = null;
+
+                                for (int tries = placeTries; tries > 0; tries--) {
+                                    if (Thread.currentThread().isInterrupted()) {
+                                        notifyLayoutResult(maxBubbles, placedCount);
+                                        return newItems;
+                                    }
+
+                                    // 随机中心
+                                    float x = rand.nextFloat() * w;
+                                    float y = rand.nextFloat() * h;
+
+                                    // 随机半径
+                                    float radius = minR + rand.nextFloat() * (maxR - minR);
+
+                                    // 参考 BubbleBackgroundView：夹紧半径，避免超出边界
+                                    radius = Math.min(radius, Math.min(x, w - x));
+                                    radius = Math.min(radius, Math.min(y, h - y));
+
+                                    if (radius < minR) {
+                                        continue;
+                                    }
+
+                                    EmojiItem item = new EmojiItem();
+                                    item.x = x;
+                                    item.y = y;
+                                    item.size = radius; // 这里 size 作为半径使用
+                                    item.emoji =
+                                            EMOJI_LIST[rand.nextInt(EMOJI_LIST.length)];
+
+                                    // 与已放置的做碰撞检测
+                                    boolean collision = false;
+                                    for (EmojiItem existing : newItems) {
+                                        if (isOverlap(item, existing, padding)) {
+                                            collision = true;
+                                            break;
+                                        }
+                                    }
+
+                                    if (!collision) {
+                                        candidate = item;
+                                        ok = true;
+                                        break;
+                                    }
+                                }
+
+                                if (ok && candidate != null) {
+                                    newItems.add(candidate);
+                                    placedCount++;
+                                }
+                            }
+
+                            final int finalPlaced = placedCount;
+                            //toast("布局完成：最终放置 " + finalPlaced + " 个 emoji");
+                            notifyLayoutResult(maxBubbles, placedCount);
+                            return newItems;
+                        });
+
+        executor.submit(
+                () -> {
+                    try {
+                        @SuppressWarnings("unchecked")
+                        List<EmojiItem> result =
+                                (List<EmojiItem>) ((Future<?>) currentLayoutTask).get();
+                        mainHandler.post(
+                                () -> {
+                                    if (currentLayoutTask != null
+                                            && !currentLayoutTask.isCancelled()) {
+                                        applyLayoutResult(result);
+                                    }
+                                });
+                    } catch (Exception e) {
+                        if (layoutCompleteListener != null) {
+                            mainHandler.post(
+                                    () ->
+                                            layoutCompleteListener.onLayoutComplete(
+                                                    maxBubbles, 0));
+                        }
+                    }
+                });
+    }
+
+    /** @return 屏幕密度 */
+    private float getDensity() {
+        return context.getResources().getDisplayMetrics().density;
+    }
+
+    /**
+     * 通知布局完成回调（切到主线程）。
+     *
+     * @param total  期望总数
+     * @param placed 实际放置数
+     */
+    private void notifyLayoutResult(int total, int placed) {
+        if (layoutCompleteListener != null) {
+            mainHandler.post(() -> layoutCompleteListener.onLayoutComplete(total, placed));
+        }
+    }
+
+    /**
+     * 将布局结果应用到当前绘制列表（主线程调用）。
+     *
+     * @param newItems 新的 Emoji 列表
+     */
+    private void applyLayoutResult(List<EmojiItem> newItems) {
+        emojis.clear();
+        emojis.addAll(newItems);
+        invalidateSelf();
+    }
+
+    // ==================== 绘制 ====================
+
+    @Override
+    public void draw(@NonNull Canvas canvas) {
+        // 先铺背景色
+        canvas.drawColor(backgroundColor);
+
+        for (EmojiItem item : emojis) {
+            // 参考 BubbleBackgroundView：textSize = radius * 1.6f
+            emojiPaint.setTextSize(item.size * 1.6f);
+            // 参考 BubbleBackgroundView：yOffset = radius * 0.35f
+            float yOffset = item.size * 0.35f;
+            float drawY = item.y + yOffset;
+
+            // 用 EmojiCompat 处理字符串
+            CharSequence processed = processEmoji(item.emoji);
+
+            // 如果处理结果是 Spanned 且包含 EmojiSpan，手动逐个绘制
+            // 因为 Canvas.drawText() 不认识 EmojiSpan，直接画会空白
+            if (processed instanceof Spanned) {
+                Spanned spanned = (Spanned) processed;
+                EmojiSpan[] spans = spanned.getSpans(0, spanned.length(), EmojiSpan.class);
+                if (spans != null && spans.length > 0) {
+                    // 整段宽度（用于居中）
+                    float totalWidth = emojiPaint.measureText(spanned, 0, spanned.length());
+                    float startX = item.x - totalWidth / 2f;
+
+                    Paint.FontMetrics fm = emojiPaint.getFontMetrics();
+                    int top = (int) (drawY + fm.top);
+                    int baseline = (int) drawY;
+                    int bottom = (int) (drawY + fm.bottom);
+
+                    for (EmojiSpan span : spans) {
+                        int s = spanned.getSpanStart(span);
+                        int e = spanned.getSpanEnd(span);
+                        // 计算该 span 前面的文本宽度，用于定位
+                        float prefixWidth = emojiPaint.measureText(spanned, 0, s);
+                        float spanX = startX + prefixWidth;
+                        // 手动绘制 EmojiSpan
+                        span.draw(
+                                canvas,
+                                spanned,
+                                s,
+                                e,
+                                spanX,
+                                top,
+                                baseline,
+                                bottom,
+                                emojiPaint);
+                    }
+                    continue;
+                }
+            }
+
+            // 没有 EmojiSpan 或 EmojiCompat 未就绪，按普通文本绘制
+            canvas.drawText(processed, 0, processed.length(), item.x, drawY, emojiPaint);
+        }
+    }
+
+    @Override
+    public void setAlpha(int alpha) {
+        emojiPaint.setAlpha(alpha);
+    }
+
+    @Override
+    public void setColorFilter(android.graphics.ColorFilter colorFilter) {
+        emojiPaint.setColorFilter(colorFilter);
+    }
+
+    @Override
+    public int getOpacity() {
+        return PixelFormat.TRANSLUCENT;
+    }
+
+    // ==================== 资源释放 ====================
+
+    /** 释放资源：取消任务、关闭线程池、注销 EmojiCompat 回调 */
+    public void release() {
+        if (currentLayoutTask != null && !currentLayoutTask.isDone()) {
+            currentLayoutTask.cancel(true);
+        }
+        executor.shutdownNow();
+        emojis.clear();
+
+        // 注销 EmojiCompat 回调，避免内存泄漏
+        if (emojiInitCallback != null) {
+            try {
+                EmojiCompat.get().unregisterInitCallback(emojiInitCallback);
+            } catch (Throwable ignored) {
+            }
+            emojiInitCallback = null;
+        }
+    }
+
+    // ==================== 数据结构 ====================
+
+    /**
+     * 单个 Emoji 项。
+     *
+     * <p>注意：这里的 {@code size} 表示半径（参考 BubbleBackgroundView 的 radius），
+     * 绘制时 {@code textSize = size * 1.6f}。
+     */
+    private static class EmojiItem {
+        /** Emoji 字符 */
+        String emoji;
+
+        /** 中心 X 坐标 */
+        float x;
+
+        /** 中心 Y 坐标 */
+        float y;
+
+        /** 半径 */
+        float size;
+    }
+
+    /** 布局完成回调 */
+    public interface OnLayoutCompleteListener {
+        /**
+         * 布局完成时回调。
+         *
+         * @param totalImages  期望放置的总数
+         * @param placedImages 实际放置的数量
+         */
+        void onLayoutComplete(int totalImages, int placedImages);
+    }
+}

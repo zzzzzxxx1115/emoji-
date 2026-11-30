@@ -1,0 +1,270 @@
+1<?xml version="1.0" encoding="utf-8"?>
+2<!-- 应用清单文件：声明权限、应用配置、四大组件（Activity/Receiver/Provider） -->
+3<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+4    package="com.myzxapp.emoji"
+5    android:versionCode="1"
+6    android:versionName="26_20261130_141858" >
+7
+8    <uses-sdk
+8-->INJECTED
+9        android:minSdkVersion="31"
+9-->INJECTED
+10        android:targetSdkVersion="37" />
+10-->INJECTED
+11
+12    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
+12-->/storage/emulated/0/AndroidCSProjects/emoji/app/src/main/AndroidManifest.xml:5:1-78
+12-->/storage/emulated/0/AndroidCSProjects/emoji/app/src/main/AndroidManifest.xml:5:18-75
+13    <!-- 权限：管理外部存储（Android 11+ 用于访问所有文件） -->
+14    <uses-permission android:name="android.permission.INTERNET" />
+14-->/storage/emulated/0/AndroidCSProjects/emoji/app/src/main/AndroidManifest.xml:7:1-63
+14-->/storage/emulated/0/AndroidCSProjects/emoji/app/src/main/AndroidManifest.xml:7:18-60
+15
+16    <permission
+16-->[androidx.core:core:1.19.1] /data/data/com.acside/files/home/.gradle/caches/9.9.3/transforms/085e89526610e69c8c7998ecf4829b18/transformed/core-1.19.1/AndroidManifest.xml:22:5-24:47
+17        android:name="com.myzxapp.emoji.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+17-->[androidx.core:core:1.19.1] /data/data/com.acside/files/home/.gradle/caches/9.9.3/transforms/085e89526610e69c8c7998ecf4829b18/transformed/core-1.19.1/AndroidManifest.xml:23:9-81
+18        android:protectionLevel="signature" />
+18-->[androidx.core:core:1.19.1] /data/data/com.acside/files/home/.gradle/caches/9.9.3/transforms/085e89526610e69c8c7998ecf4829b18/transformed/core-1.19.1/AndroidManifest.xml:24:9-44
+19
+20    <uses-permission android:name="com.myzxapp.emoji.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" /> <!-- 权限：网络访问 -->
+20-->[androidx.core:core:1.19.1] /data/data/com.acside/files/home/.gradle/caches/9.9.3/transforms/085e89526610e69c8c7998ecf4829b18/transformed/core-1.19.1/AndroidManifest.xml:26:5-97
+20-->[androidx.core:core:1.19.1] /data/data/com.acside/files/home/.gradle/caches/9.9.3/transforms/085e89526610e69c8c7998ecf4829b18/transformed/core-1.19.1/AndroidManifest.xml:26:22-94
+21    <application
+21-->/storage/emulated/0/AndroidCSProjects/emoji/app/src/main/AndroidManifest.xml:10:1-83:15
+22        android:allowBackup="true"
+22-->/storage/emulated/0/AndroidCSProjects/emoji/app/src/main/AndroidManifest.xml:11:1-27
+23        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+23-->[androidx.core:core:1.19.1] /data/data/com.acside/files/home/.gradle/caches/9.9.3/transforms/085e89526610e69c8c7998ecf4829b18/transformed/core-1.19.1/AndroidManifest.xml:28:18-86
+24        android:configChanges="orientation|keyboardHidden|screenSize|screenLayout"
+24-->/storage/emulated/0/AndroidCSProjects/emoji/app/src/main/AndroidManifest.xml:17:1-75
+25        android:debuggable="true"
+26        android:enableOnBackInvokedCallback="true"
+26-->/storage/emulated/0/AndroidCSProjects/emoji/app/src/main/AndroidManifest.xml:19:1-43
+27        android:extractNativeLibs="false"
+27-->INJECTED
+28        android:icon="@mipmap/ic_launcher"
+28-->/storage/emulated/0/AndroidCSProjects/emoji/app/src/main/AndroidManifest.xml:15:1-35
+29        android:label="@string/app_name"
+29-->/storage/emulated/0/AndroidCSProjects/emoji/app/src/main/AndroidManifest.xml:12:1-33
+30        android:roundIcon="@mipmap/ic_launcher"
+30-->/storage/emulated/0/AndroidCSProjects/emoji/app/src/main/AndroidManifest.xml:16:1-40
+31        android:supportsRtl="true"
+31-->/storage/emulated/0/AndroidCSProjects/emoji/app/src/main/AndroidManifest.xml:13:1-27
+32        android:theme="@style/Theme.App.Starting"
+32-->/storage/emulated/0/AndroidCSProjects/emoji/app/src/main/AndroidManifest.xml:14:1-42
+33        android:windowSoftInputMode="adjustResize" >
+33-->/storage/emulated/0/AndroidCSProjects/emoji/app/src/main/AndroidManifest.xml:18:1-43
+34
+35        <!-- 应用节点：配置应用级属性 -->
+36
+37        <activity
+37-->/storage/emulated/0/AndroidCSProjects/emoji/app/src/main/AndroidManifest.xml:22:1-25:35
+38            android:name="com.myzxapp.emoji.CrashReportActivity"
+38-->/storage/emulated/0/AndroidCSProjects/emoji/app/src/main/AndroidManifest.xml:23:1-36
+39            android:exported="false"
+39-->/storage/emulated/0/AndroidCSProjects/emoji/app/src/main/AndroidManifest.xml:24:1-25
+40            android:theme="@style/AppTheme" />
+40-->/storage/emulated/0/AndroidCSProjects/emoji/app/src/main/AndroidManifest.xml:25:1-32
+41        <!-- 崩溃报告页面：不对外暴露 -->
+42
+43        <receiver
+43-->/storage/emulated/0/AndroidCSProjects/emoji/app/src/main/AndroidManifest.xml:28:1-39:12
+44            android:name="com.myzxapp.emoji.App_LauncherWidgetProvider"
+44-->/storage/emulated/0/AndroidCSProjects/emoji/app/src/main/AndroidManifest.xml:29:1-43
+45            android:exported="true" >
+45-->/storage/emulated/0/AndroidCSProjects/emoji/app/src/main/AndroidManifest.xml:30:1-24
+46
+47            <!-- 桌面小组件广播接收器：响应 APPWIDGET_UPDATE 更新事件 -->
+48            <intent-filter>
+48-->/storage/emulated/0/AndroidCSProjects/emoji/app/src/main/AndroidManifest.xml:32:1-34:17
+49                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+49-->/storage/emulated/0/AndroidCSProjects/emoji/app/src/main/AndroidManifest.xml:33:1-68
+49-->/storage/emulated/0/AndroidCSProjects/emoji/app/src/main/AndroidManifest.xml:33:9-65
+50            </intent-filter>
+51
+52            <meta-data
+52-->/storage/emulated/0/AndroidCSProjects/emoji/app/src/main/AndroidManifest.xml:35:1-37:43
+53                android:name="android.appwidget.provider"
+53-->/storage/emulated/0/AndroidCSProjects/emoji/app/src/main/AndroidManifest.xml:36:1-42
+54                android:resource="@xml/app_widget_info" />
+54-->/storage/emulated/0/AndroidCSProjects/emoji/app/src/main/AndroidManifest.xml:37:1-40
+55            <!-- 小组件元数据：指向小组件配置 xml -->
+56        </receiver>
+57
+58        <!-- Emoji 桌面小组件：显示爆炸图，点击进入 WidgetSelectActivity 设定 -->
+59        <receiver
+59-->/storage/emulated/0/AndroidCSProjects/emoji/app/src/main/AndroidManifest.xml:42:1-52:12
+60            android:name="com.myzxapp.emoji.App_EmojiWidgetProvider"
+60-->/storage/emulated/0/AndroidCSProjects/emoji/app/src/main/AndroidManifest.xml:43:1-40
+61            android:exported="true" >
+61-->/storage/emulated/0/AndroidCSProjects/emoji/app/src/main/AndroidManifest.xml:44:1-24
+62            <intent-filter>
+62-->/storage/emulated/0/AndroidCSProjects/emoji/app/src/main/AndroidManifest.xml:45:1-48:17
+63                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+63-->/storage/emulated/0/AndroidCSProjects/emoji/app/src/main/AndroidManifest.xml:33:1-68
+63-->/storage/emulated/0/AndroidCSProjects/emoji/app/src/main/AndroidManifest.xml:33:9-65
+64                <action android:name="com.myzxapp.emoji.action.UPDATE_WIDGET" />
+64-->/storage/emulated/0/AndroidCSProjects/emoji/app/src/main/AndroidManifest.xml:47:1-65
+64-->/storage/emulated/0/AndroidCSProjects/emoji/app/src/main/AndroidManifest.xml:47:9-62
+65            </intent-filter>
+66
+67            <meta-data
+67-->/storage/emulated/0/AndroidCSProjects/emoji/app/src/main/AndroidManifest.xml:35:1-37:43
+68                android:name="android.appwidget.provider"
+68-->/storage/emulated/0/AndroidCSProjects/emoji/app/src/main/AndroidManifest.xml:36:1-42
+69                android:resource="@xml/app_emoji_widget_info" />
+69-->/storage/emulated/0/AndroidCSProjects/emoji/app/src/main/AndroidManifest.xml:37:1-40
+70        </receiver>
+71
+72        <!-- 小组件配置界面：设定爆炸图效果并保存 -->
+73        <activity
+73-->/storage/emulated/0/AndroidCSProjects/emoji/app/src/main/AndroidManifest.xml:55:1-59:12
+74            android:name="com.myzxapp.emoji.WidgetSelectActivity"
+74-->/storage/emulated/0/AndroidCSProjects/emoji/app/src/main/AndroidManifest.xml:56:1-37
+75            android:exported="false"
+75-->/storage/emulated/0/AndroidCSProjects/emoji/app/src/main/AndroidManifest.xml:57:1-25
+76            android:theme="@style/AppTheme" >
+76-->/storage/emulated/0/AndroidCSProjects/emoji/app/src/main/AndroidManifest.xml:58:1-32
+77        </activity>
+78        <activity
+78-->/storage/emulated/0/AndroidCSProjects/emoji/app/src/main/AndroidManifest.xml:61:1-69:12
+79            android:name="com.myzxapp.emoji.MainActivity"
+79-->/storage/emulated/0/AndroidCSProjects/emoji/app/src/main/AndroidManifest.xml:62:1-29
+80            android:exported="true" >
+80-->/storage/emulated/0/AndroidCSProjects/emoji/app/src/main/AndroidManifest.xml:63:1-24
+81
+82            <!-- 主界面：应用入口，响应 MAIN/LAUNCHER -->
+83            <intent-filter>
+83-->/storage/emulated/0/AndroidCSProjects/emoji/app/src/main/AndroidManifest.xml:65:1-68:17
+84                <action android:name="android.intent.action.MAIN" />
+84-->/storage/emulated/0/AndroidCSProjects/emoji/app/src/main/AndroidManifest.xml:66:1-53
+84-->/storage/emulated/0/AndroidCSProjects/emoji/app/src/main/AndroidManifest.xml:66:9-50
+85
+86                <category android:name="android.intent.category.LAUNCHER" />
+86-->/storage/emulated/0/AndroidCSProjects/emoji/app/src/main/AndroidManifest.xml:67:1-61
+86-->/storage/emulated/0/AndroidCSProjects/emoji/app/src/main/AndroidManifest.xml:67:11-58
+87            </intent-filter>
+88        </activity>
+89
+90        <provider
+90-->INJECTED
+91            android:name="androidx.core.content.FileProvider"
+91-->/storage/emulated/0/AndroidCSProjects/emoji/app/src/main/AndroidManifest.xml:72:1-50
+92            android:authorities="com.myzxapp.emoji.fileprovider"
+92-->INJECTED
+93            android:exported="false"
+93-->/storage/emulated/0/AndroidCSProjects/emoji/app/src/main/AndroidManifest.xml:74:1-25
+94            android:grantUriPermissions="true" >
+94-->/storage/emulated/0/AndroidCSProjects/emoji/app/src/main/AndroidManifest.xml:75:1-35
+95
+96            <!-- FileProvider：用于安全地对外共享应用内部文件（content:// Uri） -->
+97            <meta-data
+97-->/storage/emulated/0/AndroidCSProjects/emoji/app/src/main/AndroidManifest.xml:77:1-79:38
+98                android:name="android.support.FILE_PROVIDER_PATHS"
+98-->/storage/emulated/0/AndroidCSProjects/emoji/app/src/main/AndroidManifest.xml:78:1-51
+99                android:resource="@xml/file_paths" />
+99-->/storage/emulated/0/AndroidCSProjects/emoji/app/src/main/AndroidManifest.xml:79:1-35
+100            <!-- 指定可共享路径的配置文件 -->
+101        </provider>
+102        <provider
+102-->[androidx.emoji2:emoji2:1.7.0] /data/data/com.acside/files/home/.gradle/caches/9.9.3/transforms/5d9060108f97203242310b5543d2bbd5/transformed/emoji2-1.7.0/AndroidManifest.xml:24:9-32:20
+103            android:name="androidx.startup.InitializationProvider"
+103-->[androidx.emoji2:emoji2:1.7.0] /data/data/com.acside/files/home/.gradle/caches/9.9.3/transforms/5d9060108f97203242310b5543d2bbd5/transformed/emoji2-1.7.0/AndroidManifest.xml:25:13-67
+104            android:authorities="com.myzxapp.emoji.androidx-startup"
+104-->[androidx.emoji2:emoji2:1.7.0] /data/data/com.acside/files/home/.gradle/caches/9.9.3/transforms/5d9060108f97203242310b5543d2bbd5/transformed/emoji2-1.7.0/AndroidManifest.xml:26:13-68
+105            android:exported="false" >
+105-->[androidx.emoji2:emoji2:1.7.0] /data/data/com.acside/files/home/.gradle/caches/9.9.3/transforms/5d9060108f97203242310b5543d2bbd5/transformed/emoji2-1.7.0/AndroidManifest.xml:27:13-37
+106            <meta-data
+106-->[androidx.emoji2:emoji2:1.7.0] /data/data/com.acside/files/home/.gradle/caches/9.9.3/transforms/5d9060108f97203242310b5543d2bbd5/transformed/emoji2-1.7.0/AndroidManifest.xml:29:13-31:52
+107                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+107-->[androidx.emoji2:emoji2:1.7.0] /data/data/com.acside/files/home/.gradle/caches/9.9.3/transforms/5d9060108f97203242310b5543d2bbd5/transformed/emoji2-1.7.0/AndroidManifest.xml:30:17-75
+108                android:value="androidx.startup" />
+108-->[androidx.emoji2:emoji2:1.7.0] /data/data/com.acside/files/home/.gradle/caches/9.9.3/transforms/5d9060108f97203242310b5543d2bbd5/transformed/emoji2-1.7.0/AndroidManifest.xml:31:17-49
+109            <meta-data
+109-->[androidx.lifecycle:lifecycle-process:2.10.0] /data/data/com.acside/files/home/.gradle/caches/9.9.3/transforms/dea6d8476b4fb208c7e7037b1b017f0c/transformed/lifecycle-process-2.10.0/AndroidManifest.xml:29:13-31:52
+110                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
+110-->[androidx.lifecycle:lifecycle-process:2.10.0] /data/data/com.acside/files/home/.gradle/caches/9.9.3/transforms/dea6d8476b4fb208c7e7037b1b017f0c/transformed/lifecycle-process-2.10.0/AndroidManifest.xml:30:17-78
+111                android:value="androidx.startup" />
+111-->[androidx.lifecycle:lifecycle-process:2.10.0] /data/data/com.acside/files/home/.gradle/caches/9.9.3/transforms/dea6d8476b4fb208c7e7037b1b017f0c/transformed/lifecycle-process-2.10.0/AndroidManifest.xml:31:17-49
+112            <meta-data
+112-->[androidx.profileinstaller:profileinstaller:1.4.0] /data/data/com.acside/files/home/.gradle/caches/9.9.3/transforms/33a7c4c68ee750f750de99e48fd9dd7e/transformed/profileinstaller-1.4.0/AndroidManifest.xml:29:13-31:52
+113                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
+113-->[androidx.profileinstaller:profileinstaller:1.4.0] /data/data/com.acside/files/home/.gradle/caches/9.9.3/transforms/33a7c4c68ee750f750de99e48fd9dd7e/transformed/profileinstaller-1.4.0/AndroidManifest.xml:30:17-85
+114                android:value="androidx.startup" />
+114-->[androidx.profileinstaller:profileinstaller:1.4.0] /data/data/com.acside/files/home/.gradle/caches/9.9.3/transforms/33a7c4c68ee750f750de99e48fd9dd7e/transformed/profileinstaller-1.4.0/AndroidManifest.xml:31:17-49
+115        </provider>
+116
+117        <receiver
+117-->[androidx.profileinstaller:profileinstaller:1.4.0] /data/data/com.acside/files/home/.gradle/caches/9.9.3/transforms/33a7c4c68ee750f750de99e48fd9dd7e/transformed/profileinstaller-1.4.0/AndroidManifest.xml:34:9-52:20
+118            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+118-->[androidx.profileinstaller:profileinstaller:1.4.0] /data/data/com.acside/files/home/.gradle/caches/9.9.3/transforms/33a7c4c68ee750f750de99e48fd9dd7e/transformed/profileinstaller-1.4.0/AndroidManifest.xml:35:13-76
+119            android:directBootAware="false"
+119-->[androidx.profileinstaller:profileinstaller:1.4.0] /data/data/com.acside/files/home/.gradle/caches/9.9.3/transforms/33a7c4c68ee750f750de99e48fd9dd7e/transformed/profileinstaller-1.4.0/AndroidManifest.xml:36:13-44
+120            android:enabled="true"
+120-->[androidx.profileinstaller:profileinstaller:1.4.0] /data/data/com.acside/files/home/.gradle/caches/9.9.3/transforms/33a7c4c68ee750f750de99e48fd9dd7e/transformed/profileinstaller-1.4.0/AndroidManifest.xml:37:13-35
+121            android:exported="true"
+121-->[androidx.profileinstaller:profileinstaller:1.4.0] /data/data/com.acside/files/home/.gradle/caches/9.9.3/transforms/33a7c4c68ee750f750de99e48fd9dd7e/transformed/profileinstaller-1.4.0/AndroidManifest.xml:38:13-36
+122            android:permission="android.permission.DUMP" >
+122-->[androidx.profileinstaller:profileinstaller:1.4.0] /data/data/com.acside/files/home/.gradle/caches/9.9.3/transforms/33a7c4c68ee750f750de99e48fd9dd7e/transformed/profileinstaller-1.4.0/AndroidManifest.xml:39:13-57
+123            <intent-filter>
+123-->[androidx.profileinstaller:profileinstaller:1.4.0] /data/data/com.acside/files/home/.gradle/caches/9.9.3/transforms/33a7c4c68ee750f750de99e48fd9dd7e/transformed/profileinstaller-1.4.0/AndroidManifest.xml:40:13-42:29
+124                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
+124-->[androidx.profileinstaller:profileinstaller:1.4.0] /data/data/com.acside/files/home/.gradle/caches/9.9.3/transforms/33a7c4c68ee750f750de99e48fd9dd7e/transformed/profileinstaller-1.4.0/AndroidManifest.xml:41:17-91
+124-->[androidx.profileinstaller:profileinstaller:1.4.0] /data/data/com.acside/files/home/.gradle/caches/9.9.3/transforms/33a7c4c68ee750f750de99e48fd9dd7e/transformed/profileinstaller-1.4.0/AndroidManifest.xml:41:25-88
+125            </intent-filter>
+126            <intent-filter>
+126-->[androidx.profileinstaller:profileinstaller:1.4.0] /data/data/com.acside/files/home/.gradle/caches/9.9.3/transforms/33a7c4c68ee750f750de99e48fd9dd7e/transformed/profileinstaller-1.4.0/AndroidManifest.xml:43:13-45:29
+127                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
+127-->[androidx.profileinstaller:profileinstaller:1.4.0] /data/data/com.acside/files/home/.gradle/caches/9.9.3/transforms/33a7c4c68ee750f750de99e48fd9dd7e/transformed/profileinstaller-1.4.0/AndroidManifest.xml:44:17-85
+127-->[androidx.profileinstaller:profileinstaller:1.4.0] /data/data/com.acside/files/home/.gradle/caches/9.9.3/transforms/33a7c4c68ee750f750de99e48fd9dd7e/transformed/profileinstaller-1.4.0/AndroidManifest.xml:44:25-82
+128            </intent-filter>
+129            <intent-filter>
+129-->[androidx.profileinstaller:profileinstaller:1.4.0] /data/data/com.acside/files/home/.gradle/caches/9.9.3/transforms/33a7c4c68ee750f750de99e48fd9dd7e/transformed/profileinstaller-1.4.0/AndroidManifest.xml:46:13-48:29
+130                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
+130-->[androidx.profileinstaller:profileinstaller:1.4.0] /data/data/com.acside/files/home/.gradle/caches/9.9.3/transforms/33a7c4c68ee750f750de99e48fd9dd7e/transformed/profileinstaller-1.4.0/AndroidManifest.xml:47:17-88
+130-->[androidx.profileinstaller:profileinstaller:1.4.0] /data/data/com.acside/files/home/.gradle/caches/9.9.3/transforms/33a7c4c68ee750f750de99e48fd9dd7e/transformed/profileinstaller-1.4.0/AndroidManifest.xml:47:25-85
+131            </intent-filter>
+132            <intent-filter>
+132-->[androidx.profileinstaller:profileinstaller:1.4.0] /data/data/com.acside/files/home/.gradle/caches/9.9.3/transforms/33a7c4c68ee750f750de99e48fd9dd7e/transformed/profileinstaller-1.4.0/AndroidManifest.xml:49:13-51:29
+133                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
+133-->[androidx.profileinstaller:profileinstaller:1.4.0] /data/data/com.acside/files/home/.gradle/caches/9.9.3/transforms/33a7c4c68ee750f750de99e48fd9dd7e/transformed/profileinstaller-1.4.0/AndroidManifest.xml:50:17-95
+133-->[androidx.profileinstaller:profileinstaller:1.4.0] /data/data/com.acside/files/home/.gradle/caches/9.9.3/transforms/33a7c4c68ee750f750de99e48fd9dd7e/transformed/profileinstaller-1.4.0/AndroidManifest.xml:50:25-92
+134            </intent-filter>
+135        </receiver>
+136
+137        <provider
+137-->[com.github.L-JINBIN:MTDataFilesProvider:v1.0.0] /data/data/com.acside/files/home/.gradle/caches/9.9.3/transforms/04d940cb51b2c8995eaa54dc4e7b90c1/transformed/MTDataFilesProvider-v1.0.0/AndroidManifest.xml:8:9-17:20
+138            android:name="bin.mt.file.content.MTDataFilesProvider"
+138-->[com.github.L-JINBIN:MTDataFilesProvider:v1.0.0] /data/data/com.acside/files/home/.gradle/caches/9.9.3/transforms/04d940cb51b2c8995eaa54dc4e7b90c1/transformed/MTDataFilesProvider-v1.0.0/AndroidManifest.xml:9:13-67
+139            android:authorities="com.myzxapp.emoji.MTDataFilesProvider"
+139-->[com.github.L-JINBIN:MTDataFilesProvider:v1.0.0] /data/data/com.acside/files/home/.gradle/caches/9.9.3/transforms/04d940cb51b2c8995eaa54dc4e7b90c1/transformed/MTDataFilesProvider-v1.0.0/AndroidManifest.xml:10:13-71
+140            android:exported="true"
+140-->[com.github.L-JINBIN:MTDataFilesProvider:v1.0.0] /data/data/com.acside/files/home/.gradle/caches/9.9.3/transforms/04d940cb51b2c8995eaa54dc4e7b90c1/transformed/MTDataFilesProvider-v1.0.0/AndroidManifest.xml:11:13-36
+141            android:grantUriPermissions="true"
+141-->[com.github.L-JINBIN:MTDataFilesProvider:v1.0.0] /data/data/com.acside/files/home/.gradle/caches/9.9.3/transforms/04d940cb51b2c8995eaa54dc4e7b90c1/transformed/MTDataFilesProvider-v1.0.0/AndroidManifest.xml:12:13-47
+142            android:permission="android.permission.MANAGE_DOCUMENTS" >
+142-->[com.github.L-JINBIN:MTDataFilesProvider:v1.0.0] /data/data/com.acside/files/home/.gradle/caches/9.9.3/transforms/04d940cb51b2c8995eaa54dc4e7b90c1/transformed/MTDataFilesProvider-v1.0.0/AndroidManifest.xml:13:13-69
+143            <intent-filter>
+143-->[com.github.L-JINBIN:MTDataFilesProvider:v1.0.0] /data/data/com.acside/files/home/.gradle/caches/9.9.3/transforms/04d940cb51b2c8995eaa54dc4e7b90c1/transformed/MTDataFilesProvider-v1.0.0/AndroidManifest.xml:14:13-16:29
+144                <action android:name="android.content.action.DOCUMENTS_PROVIDER" />
+144-->[com.github.L-JINBIN:MTDataFilesProvider:v1.0.0] /data/data/com.acside/files/home/.gradle/caches/9.9.3/transforms/04d940cb51b2c8995eaa54dc4e7b90c1/transformed/MTDataFilesProvider-v1.0.0/AndroidManifest.xml:15:17-84
+144-->[com.github.L-JINBIN:MTDataFilesProvider:v1.0.0] /data/data/com.acside/files/home/.gradle/caches/9.9.3/transforms/04d940cb51b2c8995eaa54dc4e7b90c1/transformed/MTDataFilesProvider-v1.0.0/AndroidManifest.xml:15:25-81
+145            </intent-filter>
+146        </provider>
+147
+148        <activity
+148-->[com.github.L-JINBIN:MTDataFilesProvider:v1.0.0] /data/data/com.acside/files/home/.gradle/caches/9.9.3/transforms/04d940cb51b2c8995eaa54dc4e7b90c1/transformed/MTDataFilesProvider-v1.0.0/AndroidManifest.xml:19:9-24:73
+149            android:name="bin.mt.file.content.MTDataFilesWakeUpActivity"
+149-->[com.github.L-JINBIN:MTDataFilesProvider:v1.0.0] /data/data/com.acside/files/home/.gradle/caches/9.9.3/transforms/04d940cb51b2c8995eaa54dc4e7b90c1/transformed/MTDataFilesProvider-v1.0.0/AndroidManifest.xml:20:13-73
+150            android:excludeFromRecents="true"
+150-->[com.github.L-JINBIN:MTDataFilesProvider:v1.0.0] /data/data/com.acside/files/home/.gradle/caches/9.9.3/transforms/04d940cb51b2c8995eaa54dc4e7b90c1/transformed/MTDataFilesProvider-v1.0.0/AndroidManifest.xml:21:13-46
+151            android:exported="true"
+151-->[com.github.L-JINBIN:MTDataFilesProvider:v1.0.0] /data/data/com.acside/files/home/.gradle/caches/9.9.3/transforms/04d940cb51b2c8995eaa54dc4e7b90c1/transformed/MTDataFilesProvider-v1.0.0/AndroidManifest.xml:22:13-36
+152            android:noHistory="true"
+152-->[com.github.L-JINBIN:MTDataFilesProvider:v1.0.0] /data/data/com.acside/files/home/.gradle/caches/9.9.3/transforms/04d940cb51b2c8995eaa54dc4e7b90c1/transformed/MTDataFilesProvider-v1.0.0/AndroidManifest.xml:23:13-37
+153            android:taskAffinity="com.myzxapp.emoji.MTDataFilesWakeUp" />
+153-->[com.github.L-JINBIN:MTDataFilesProvider:v1.0.0] /data/data/com.acside/files/home/.gradle/caches/9.9.3/transforms/04d940cb51b2c8995eaa54dc4e7b90c1/transformed/MTDataFilesProvider-v1.0.0/AndroidManifest.xml:24:13-70
+154    </application>
+155
+156</manifest>

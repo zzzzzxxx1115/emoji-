@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="system_accent1_100">@android:color/system_accent1_100</color>
+    <color name="system_neutral2_50">@android:color/system_neutral2_50</color>
+    <color name="system_neutral1_10">@android:color/system_neutral1_10</color>
+    <color name="transparent">@android:color/transparent</color>
+    <color name="rootBackgroundColor">#ffffffff</color>
+    <color name="red">#F44336</color>
+    <color name="aaa">#FF9E9E9E</color>
+    <color name="green">#4CAF50</color>
+    <color name="blue">#2196F3</color>
+    <color name="white">#FFFFFFFF</color>
+</resources>

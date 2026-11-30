@@ -1,0 +1,42 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style
+            name="AppTheme"
+            parent="Theme.Material3.DynamicColors.DayNight.NoActionBar">
+    
+    </style>
+    
+    <style
+        name="SideSheet.Modal.Detached"
+        parent="ThemeOverlay.Material3.SideSheetDialog">
+        <item name="sideSheetModalStyle">@style/Widget.Material3.SideSheet.Modal.Detached</item>
+    </style>
+
+    <style
+        name="Theme.App.Starting"
+        parent="Theme.SplashScreen">
+        <!-- 启动页背景色 -->
+        <item name="windowSplashScreenBackground">@color/system_neutral1_10</item>
+        <!-- 启动页图标 -->
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+
+        <item name="postSplashScreenTheme">@style/AppTheme</item>
+    </style>
+
+    <style
+        name="Widget.Button.TextButton.Dialog.FullWidth"
+        parent="Widget.Material3.Button.TextButton.Dialog">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:maxWidth">@null</item>
+    </style>
+
+    <style
+        name="Material.Centered.FullWidthButtons"
+        parent="ThemeOverlay.Material3.MaterialAlertDialog.Centered">
+
+        <item name="buttonBarPositiveButtonStyle">@style/Widget.Button.TextButton.Dialog.FullWidth</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Widget.Button.TextButton.Dialog.FullWidth</item>
+        <item name="buttonBarNeutralButtonStyle">@style/Widget.Button.TextButton.Dialog.FullWidth</item>
+
+    </style>
+</resources>

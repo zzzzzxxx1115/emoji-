@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 允许共享 /sdcard/Download/ 下的文件 -->
+    <external-path name="external_download" path="Download/" />
+    <!-- 允许共享应用私有目录 files/ -->
+    <files-path name="internal_files" path="." />
+    <!-- 允许共享 app 缓存目录 cache/ 下的文件（用于临时分享图片） -->
+    <cache-path name="cache_files" path="." />
+    <!-- 允许共享应用外部目录 Android/data/包名/files/ -->
+    <external-files-path name="external_files" path="." />
+</paths>

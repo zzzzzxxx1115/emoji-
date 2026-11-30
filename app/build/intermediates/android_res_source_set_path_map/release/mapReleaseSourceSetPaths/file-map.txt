@@ -1,0 +1,9 @@
+com.myzxapp.emoji.app-pngs-0 /storage/emulated/0/AndroidCSProjects/emoji/app/build/generated/res/pngs/release
+com.myzxapp.emoji.app-updated_navigation_xml-1 /storage/emulated/0/AndroidCSProjects/emoji/app/build/generated/updated_navigation_xml/release
+com.myzxapp.emoji.app-packageReleaseResources-2 /storage/emulated/0/AndroidCSProjects/emoji/app/build/intermediates/incremental/release/packageReleaseResources/merged.dir
+com.myzxapp.emoji.app-packageReleaseResources-3 /storage/emulated/0/AndroidCSProjects/emoji/app/build/intermediates/incremental/release/packageReleaseResources/stripped.dir
+com.myzxapp.emoji.app-merged-not-compiled-resources-4 /storage/emulated/0/AndroidCSProjects/emoji/app/build/intermediates/merged-not-compiled-resources/release
+com.myzxapp.emoji.app-release-5 /storage/emulated/0/AndroidCSProjects/emoji/app/build/intermediates/merged_res/release/mergeReleaseResources
+com.myzxapp.emoji.app-main-6 /storage/emulated/0/AndroidCSProjects/emoji/app/src/main/res
+com.myzxapp.emoji.app-release-7 /storage/emulated/0/AndroidCSProjects/emoji/app/src/release/res
+gradleHome-0 /data/data/com.acside/files/home/.gradle

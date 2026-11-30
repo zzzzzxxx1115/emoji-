@@ -1,0 +1,217 @@
+package com.myzxapp.emoji;
+
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.graphics.Bitmap;
+import android.net.Uri;
+import android.os.Bundle;
+import android.view.GestureDetector;
+import android.view.MotionEvent;
+
+import android.view.View;
+import android.widget.Toast;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.PopupMenu;
+import androidx.core.content.FileProvider;
+import androidx.core.splashscreen.SplashScreen;
+
+import com.google.android.material.sidesheet.SideSheetDialog;
+import com.myzxapp.emoji.databinding.ActivityMainBinding;
+import com.myzxapp.emoji.databinding.SidesheetDetachedColorBinding;
+import com.myzxapp.emoji.R;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.OutputStream;
+
+/**
+ * 应用主界面 Activity。
+ *
+ * <p>主要功能：
+ *
+ * <ul>
+ *   <li>展示 Emoji 背景动画（由 {@link EmojiBackgroundDrawable} 提供）
+ *   <li>长按屏幕刷新 Emoji 布局
+ *   <li>双击屏幕弹出侧边栏颜色选择器（{@link SideSheetDialog}）
+ *   <li>颜色选择器实时同步背景颜色
+ * </ul>
+ */
+public class MainActivity extends AppCompatActivity {
+
+    /** 主界面布局的 ViewBinding 对象 */
+    private ActivityMainBinding binding;
+
+    /** 侧边栏（颜色选择器）布局的 ViewBinding 对象 */
+    private SidesheetDetachedColorBinding sidesheetDetachedColorBinding;
+
+    /** Emoji 背景 Drawable，负责绘制与刷新 Emoji 图案 */
+    private EmojiBackgroundDrawable emojiDrawable;
+
+    /** 颜色选择器逻辑控制器 */
+    private color colorPicker;
+
+    /** 侧边栏对话框（颜色选择器宿主） */
+    private SideSheetDialog sheetDialog2;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        // 安装 SplashScreen，必须在 super.onCreate() 之前调用
+        SplashScreen.installSplashScreen(this);
+        // 初始化全局未捕获异常处理器
+        UncaughtExceptionHandler.init(this);
+        super.onCreate(savedInstanceState);
+
+        // 初始化主界面布局
+        binding = ActivityMainBinding.inflate(getLayoutInflater());
+        // 初始化侧边栏（颜色选择器）布局
+        sidesheetDetachedColorBinding = SidesheetDetachedColorBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
+
+        // ========== 侧边栏对话框 ==========
+        sheetDialog2 = new SideSheetDialog(this, R.style.SideSheet_Modal_Detached);
+        sheetDialog2.setContentView(sidesheetDetachedColorBinding.getRoot());
+
+        // 0. 沉浸式状态栏 + 输入法适配（由工具类统一处理）
+        WindowInsetsUtils.setupImmersiveWithIme(this, binding.getRoot());
+
+        // 1. 创建 Emoji 背景 Drawable
+        emojiDrawable = new EmojiBackgroundDrawable(this);
+
+        // 3. 将 Emoji 背景挂到根布局上
+        binding.getRoot().setBackground(emojiDrawable);
+
+        // 4. 长按根布局 → 刷新 Emoji 布局
+        binding.getRoot()
+                .setOnLongClickListener(
+                        v -> {
+                            emojiDrawable.refreshLayout();
+                            return true; // 消费事件
+                        });
+
+        // 5. 双击根布局 → 弹出侧边栏颜色选择器
+        final GestureDetector gestureDetector =
+                new GestureDetector(
+                        this,
+                        new GestureDetector.SimpleOnGestureListener() {
+                            @Override
+                            public boolean onDoubleTap(MotionEvent e) {
+                                showImagePopupMenu(binding.getRoot());
+                                return true;
+                            }
+                        });
+
+        // 将触摸事件转发给 GestureDetector 识别手势
+        binding.getRoot().setOnTouchListener((v, event) -> gestureDetector.onTouchEvent(event));
+
+        // 6. 初始化颜色选择器
+        //    最后一个参数是显示颜色码的 MaterialTextView，
+        //    请把 showColorText 换成你 sidesheet_detached_color.xml 里实际的 id
+        colorPicker =
+                new color(
+                        sidesheetDetachedColorBinding.aColor,
+                        sidesheetDetachedColorBinding.rColor,
+                        sidesheetDetachedColorBinding.gColor,
+                        sidesheetDetachedColorBinding.bColor,
+                        sidesheetDetachedColorBinding.showColorCard);
+
+        // 7. 颜色变化实时同步给 emoji 背景
+        colorPicker.setOnColorChangeListener(emojiDrawable::setBackgroundColor);
+
+        // 8. 启动颜色选择器（会初始化滑块并同步一次颜色）
+        colorPicker.start();
+
+        // 侧边栏关闭按钮 → 隐藏侧边栏
+        sidesheetDetachedColorBinding.closeButton.setOnClickListener(v -> sheetDialog2.hide());
+    }
+
+    private void showImagePopupMenu(View anchor) {
+        // 创建弹出菜单
+        PopupMenu popup = new PopupMenu(MainActivity.this, anchor);
+        // 添加通知菜单项
+        popup.getMenu().add(0, 1, 0, "壁纸颜色");
+        // 添加复制菜单项
+        popup.getMenu().add(0, 2, 0, "分享");
+        // 添加分享菜单项
+        popup.getMenu().add(0, 3, 0, "取色");
+        // 设置菜单项点击监听
+        popup.setOnMenuItemClickListener(
+                menuItem -> {
+                    switch (menuItem.getItemId()) {
+                        case 1:
+                            emojiDrawable.setBackgroundColor(R.color.system_accent1_100);
+                            break;
+                        case 2:
+                            shareEmojiBackground();
+                            break;
+                        case 3:
+                            sheetDialog2.show();
+                            break;
+                    }
+                    return false;
+                });
+        // 显示弹出菜单
+        popup.show();
+    }
+
+    /**
+     * 将当前 Emoji 背景导出为图片并发起系统分享。
+     *
+     * <p>实现步骤：
+     * <ol>
+     *   <li>将 {@link EmojiBackgroundDrawable} 绘制为 Bitmap</li>
+     *   <li>把 Bitmap 以 PNG 格式写入 app 缓存目录</li>
+     *   <li>通过 {@link Intent#ACTION_SEND} 发送图片，拉起系统分享面板</li>
+     * </ol>
+     */
+    private void shareEmojiBackground() {
+        Bitmap bitmap = emojiDrawable.toBitmap();
+        if (bitmap == null) {
+            Toast.makeText(this, "背景尚未初始化，无法分享", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        File shareDir = new File(getCacheDir(), "share");
+        if (!shareDir.exists() && !shareDir.mkdirs()) {
+            Toast.makeText(this, "创建缓存目录失败", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        File imageFile = new File(shareDir, "emoji_background_" + System.currentTimeMillis() + ".png");
+        try (OutputStream out = new FileOutputStream(imageFile)) {
+            if (!bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)) {
+                out.flush();
+            }
+        } catch (IOException e) {
+            Toast.makeText(this, "导出图片失败：" + e.getMessage(), Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        // 通过 FileProvider 生成可分享的 content Uri
+        Uri uri = FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", imageFile);
+
+        Intent share = new Intent(Intent.ACTION_SEND);
+        share.setType("image/png");
+        share.putExtra(Intent.EXTRA_STREAM, uri);
+        share.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        share.setClipData(android.content.ClipData.newRawUri("emoji_background", uri));
+        startActivity(Intent.createChooser(share, "分享 Emoji 背景"));
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+
+        // 释放线程池，避免内存泄漏
+        if (emojiDrawable != null) {
+            emojiDrawable.release();
+            emojiDrawable = null;
+        }
+
+        // 关闭侧边栏，避免窗口泄漏
+        if (sheetDialog2 != null) {
+            sheetDialog2.dismiss();
+            sheetDialog2 = null;
+        }
+    }
+}

@@ -1,0 +1,34 @@
+<resources>
+    <string name="app_name">emoji</string>
+
+    <!-- ===== 崩溃报告 ===== -->
+    <string name="crash_report_title">=== 崩溃报告 ===</string>
+    <string name="crash_time">时间: %s</string>
+    <string name="crash_thread">线程: %s</string>
+    <string name="crash_system_version">系统版本: Android %s (API level %d)</string>
+    <string name="crash_model">设备型号: %s</string>
+    <string name="crash_brand">品牌: %s</string>
+    <string name="crash_type">异常类型: %s</string>
+    <string name="crash_message">异常信息: %s</string>
+    <string name="crash_stack">堆栈跟踪:</string>
+    <string name="crash_caused_by">Caused by: %s: %s</string>
+    <string name="share_crash_report">分享崩溃报告</string>
+
+    <!-- ===== 弹出菜单 ===== -->
+    <string name="menu_wallpaper_color">壁纸颜色</string>
+    <string name="menu_share">分享</string>
+    <string name="menu_pick_color">取色</string>
+
+    <!-- ===== 分享 Emoji 背景 ===== -->
+    <string name="share_emoji_background_title">分享 Emoji 背景</string>
+    <string name="emoji_bg_not_ready">背景尚未初始化，无法分享</string>
+    <string name="emoji_bg_cache_dir_fail">创建缓存目录失败</string>
+    <string name="emoji_bg_export_fail">导出图片失败：%s</string>
+
+    <!-- ===== EmojiCompat 提示 ===== -->
+    <string name="emoji_compat_init_ok">EmojiCompat 初始化成功，触发重绘</string>
+    <string name="emoji_compat_init_fail">EmojiCompat 初始化失败，emoji 可能显示空白：%s</string>
+    <string name="emoji_compat_callback_register_fail">注册 EmojiCompat 回调失败：%s</string>
+    <string name="emoji_compat_process_fail">EmojiCompat.process 失败：%s</string>
+
+</resources>

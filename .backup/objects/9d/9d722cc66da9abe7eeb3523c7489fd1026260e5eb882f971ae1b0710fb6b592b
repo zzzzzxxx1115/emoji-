@@ -1,0 +1,87 @@
+# emoji
+
+一个 Android Emoji 背景动画桌面应用。以全屏 Emoji 图案作为动态背景，支持实时调色、模糊滤镜、壁纸取色、导出分享、横竖屏切换，并提供桌面小组件（爆炸图）。
+
+## 功能特性
+
+- 🎨 **全屏 Emoji 背景动画** —— 以 Emoji 图案作为动态背景铺满全屏
+- 🖌️ **实时调色** —— 侧边颜色选择器（ARGB 四通道滑块），颜色实时同步到背景
+- 🎯 **壁纸取色** —— 从系统壁纸提取颜色作为背景
+- 🌫️ **模糊滤镜** —— 一键开关窗口模糊（`RenderEffect`）
+- 📤 **导出分享** —— 将当前背景导出为 PNG 并通过系统分享面板分享
+- 🔄 **横竖屏切换** —— 一键切换屏幕方向
+- 🧩 **桌面小组件** —— 爆炸图小组件，点击进入配置界面设定效果
+- 🛡️ **崩溃捕获** —— 全局未捕获异常处理，带崩溃报告页面可分享日志
+- 🌙 **沉浸式体验** —— 沉浸式状态栏 + 输入法适配 + SplashScreen 启动页
+
+## 技术栈
+
+| 依赖 | 版本 |
+| --- | --- |
+| Android Gradle Plugin | 8.13.0 |
+| Gradle | 9.2.0 |
+| compileSdk / targetSdk | 36 / 37 |
+| minSdk | 31 (Android 12) |
+| Java | 17 |
+| AndroidX Core | 1.17.0 |
+| AndroidX AppCompat | 1.7.1 |
+| Material Components | 1.13.0 |
+| ConstraintLayout | 2.2.1 |
+| Emoji2 | 1.4.0 |
+| core-splashscreen | 1.0.1 |
+
+## 截图
+
+> 截图待补充（可在 `docs/` 目录放置后更新此处）
+
+## 项目结构
+
+```
+emoji/
+├── app/
+│   ├── build.gradle.kts          # 应用模块构建脚本
+│   ├── proguard-rules.pro       # 混淆规则
+│   ├── zxapp.keystore           # Release 签名文件
+│   └── src/main/
+│       ├── AndroidManifest.xml
+│       ├── java/com/myzxapp/emoji/
+│       │   ├── MainActivity.java            # 主界面：背景动画、调色、菜单、分享
+│       │   ├── EmojiBackgroundDrawable.java # Emoji 背景绘制与刷新
+│       │   ├── color.java                   # ARGB 颜色选择器
+│       │   ├── WindowInsetsUtils.java       # 沉浸式状态栏 + 输入法适配
+│       │   ├── CrashReportActivity.java     # 崩溃报告页面
+│       │   ├── UncaughtExceptionHandler.java# 全局异常捕获
+│       │   ├── WidgetSelectActivity.java    # 小组件配置界面
+│       │   ├── App_LauncherWidgetProvider.java  # 桌面小组件
+│       │   └── App_EmojiWidgetProvider.java     # 爆炸图小组件
+│       └── res/                 # 布局、主题、颜色、字符串、小组件 XML
+├── build.gradle.kts             # 顶层构建脚本
+├── settings.gradle.kts
+├── gradle/libs.versions.toml    # 版本目录（依赖版本统一管理）
+└── gradle.properties
+```
+
+## 构建
+
+> 需要 JDK 17。
+
+```bash
+# 生成 Debug APK
+./gradlew assembleDebug
+
+# 生成 Release APK（已启用代码混淆 + 资源压缩）
+./gradlew assembleRelease
+```
+
+构建产物位于 `app/build/outputs/apk/`。
+
+## 权限说明
+
+| 权限 | 用途 |
+| --- | --- |
+| `MANAGE_EXTERNAL_STORAGE` | 管理外部存储（Android 11+ 访问所有文件） |
+| `INTERNET` | 网络访问 |
+
+## 许可证
+
+本项目采用 [MIT License](LICENSE) 开源。

@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 应用清单文件：声明权限、应用配置、四大组件（Activity/Receiver/Provider） -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+<uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
+<!-- 权限：管理外部存储（Android 11+ 用于访问所有文件） -->
+<uses-permission android:name="android.permission.INTERNET" />
+<!-- 权限：网络访问 -->
+
+<application
+android:allowBackup="true"
+android:label="@string/app_name"
+android:supportsRtl="true"
+android:theme="@style/Theme.App.Starting"
+android:icon="@mipmap/ic_launcher"
+android:roundIcon="@mipmap/ic_launcher"
+android:enableOnBackInvokedCallback="true">
+<!-- 应用节点：配置应用级属性 -->
+
+<activity
+android:name=".CrashReportActivity"
+android:exported="false"
+android:theme="@style/AppTheme" />
+<!-- 崩溃报告页面：不对外暴露 -->
+
+<receiver
+android:name=".App_LauncherWidgetProvider"
+android:exported="true">
+<!-- 桌面小组件广播接收器：响应 APPWIDGET_UPDATE 更新事件 -->
+<intent-filter>
+<action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+</intent-filter>
+<meta-data
+android:name="android.appwidget.provider"
+android:resource="@xml/app_widget_info" />
+<!-- 小组件元数据：指向小组件配置 xml -->
+</receiver>
+
+<!-- Emoji 桌面小组件：显示爆炸图，点击进入 WidgetSelectActivity 设定 -->
+<receiver
+android:name=".App_EmojiWidgetProvider"
+android:exported="true">
+<intent-filter>
+<action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+<action android:name="com.myzxapp.emoji.action.UPDATE_WIDGET" />
+</intent-filter>
+<meta-data
+android:name="android.appwidget.provider"
+android:resource="@xml/app_emoji_widget_info" />
+</receiver>
+
+<!-- 小组件配置界面：设定爆炸图效果并保存 -->
+<activity
+android:name=".WidgetSelectActivity"
+android:exported="false"
+android:theme="@style/AppTheme">
+</activity>
+
+<activity
+android:name=".MainActivity"
+android:exported="true">
+<!-- 主界面：应用入口，响应 MAIN/LAUNCHER -->
+<intent-filter>
+<action android:name="android.intent.action.MAIN" />
+<category android:name="android.intent.category.LAUNCHER" />
+</intent-filter>
+</activity>
+
+<provider
+android:name="androidx.core.content.FileProvider"
+android:authorities="${applicationId}.fileprovider"
+android:exported="false"
+android:grantUriPermissions="true">
+<!-- FileProvider：用于安全地对外共享应用内部文件（content:// Uri） -->
+<meta-data
+android:name="android.support.FILE_PROVIDER_PATHS"
+android:resource="@xml/file_paths" />
+<!-- 指定可共享路径的配置文件 -->
+</provider>
+
+</application>
+
+</manifest>

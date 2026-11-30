@@ -1,0 +1,26 @@
+[
+    {
+        "merged": "com.myzxapp.emoji.app-mergeReleaseResources-34:/layout/activity_crash_report.xml",
+        "source": "com.myzxapp.emoji.app-main-37:/layout/activity_crash_report.xml"
+    },
+    {
+        "merged": "com.myzxapp.emoji.app-mergeReleaseResources-34:/layout/activity_widget_select.xml",
+        "source": "com.myzxapp.emoji.app-main-37:/layout/activity_widget_select.xml"
+    },
+    {
+        "merged": "com.myzxapp.emoji.app-mergeReleaseResources-34:/layout/activity_main.xml",
+        "source": "com.myzxapp.emoji.app-main-37:/layout/activity_main.xml"
+    },
+    {
+        "merged": "com.myzxapp.emoji.app-mergeReleaseResources-34:/layout/sidesheet_detached_color.xml",
+        "source": "com.myzxapp.emoji.app-main-37:/layout/sidesheet_detached_color.xml"
+    },
+    {
+        "merged": "com.myzxapp.emoji.app-mergeReleaseResources-34:/layout/app_widget_layout.xml",
+        "source": "com.myzxapp.emoji.app-main-37:/layout/app_widget_layout.xml"
+    },
+    {
+        "merged": "com.myzxapp.emoji.app-mergeReleaseResources-34:/layout/app_emoji_widget_layout.xml",
+        "source": "com.myzxapp.emoji.app-main-37:/layout/app_emoji_widget_layout.xml"
+    }
+]

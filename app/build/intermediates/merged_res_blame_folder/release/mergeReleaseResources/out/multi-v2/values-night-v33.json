@@ -1,0 +1,20 @@
+{
+    "logs": [
+        {
+            "outputFile": "com.myzxapp.emoji.app-mergeReleaseResources-33:/values-night-v33/values-night-v33.xml",
+            "map": [
+                {
+                    "source": "/data/data/com.acside/files/home/.gradle/caches/9.9.3/transforms/ae4df87321202cf102b21d5a40b8c64c/transformed/core-splashscreen-1.2.0/res/values-night-v33/values-night-v33.xml",
+                    "from": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endLines": "4",
+                        "endColumns": "12",
+                        "endOffsets": "215"
+                    }
+                }
+            ]
+        }
+    ]
+}

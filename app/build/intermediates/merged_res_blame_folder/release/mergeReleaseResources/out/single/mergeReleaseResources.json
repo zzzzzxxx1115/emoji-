@@ -1,0 +1,46 @@
+[
+    {
+        "merged": "com.myzxapp.emoji.app-release-36:/layout_activity_main.xml.flat",
+        "source": "com.myzxapp.emoji.app-main-37:/layout/activity_main.xml"
+    },
+    {
+        "merged": "com.myzxapp.emoji.app-release-36:/layout_app_widget_layout.xml.flat",
+        "source": "com.myzxapp.emoji.app-main-37:/layout/app_widget_layout.xml"
+    },
+    {
+        "merged": "com.myzxapp.emoji.app-release-36:/drawable_icon.png.flat",
+        "source": "com.myzxapp.emoji.app-main-37:/drawable/icon.png"
+    },
+    {
+        "merged": "com.myzxapp.emoji.app-release-36:/mipmap-anydpi-v31_ic_launcher.xml.flat",
+        "source": "com.myzxapp.emoji.app-main-37:/mipmap-anydpi-v31/ic_launcher.xml"
+    },
+    {
+        "merged": "com.myzxapp.emoji.app-release-36:/layout_app_emoji_widget_layout.xml.flat",
+        "source": "com.myzxapp.emoji.app-main-37:/layout/app_emoji_widget_layout.xml"
+    },
+    {
+        "merged": "com.myzxapp.emoji.app-release-36:/layout_activity_crash_report.xml.flat",
+        "source": "com.myzxapp.emoji.app-main-37:/layout/activity_crash_report.xml"
+    },
+    {
+        "merged": "com.myzxapp.emoji.app-release-36:/xml_app_emoji_widget_info.xml.flat",
+        "source": "com.myzxapp.emoji.app-main-37:/xml/app_emoji_widget_info.xml"
+    },
+    {
+        "merged": "com.myzxapp.emoji.app-release-36:/xml_app_widget_info.xml.flat",
+        "source": "com.myzxapp.emoji.app-main-37:/xml/app_widget_info.xml"
+    },
+    {
+        "merged": "com.myzxapp.emoji.app-release-36:/layout_activity_widget_select.xml.flat",
+        "source": "com.myzxapp.emoji.app-main-37:/layout/activity_widget_select.xml"
+    },
+    {
+        "merged": "com.myzxapp.emoji.app-release-36:/xml_file_paths.xml.flat",
+        "source": "com.myzxapp.emoji.app-main-37:/xml/file_paths.xml"
+    },
+    {
+        "merged": "com.myzxapp.emoji.app-release-36:/layout_sidesheet_detached_color.xml.flat",
+        "source": "com.myzxapp.emoji.app-main-37:/layout/sidesheet_detached_color.xml"
+    }
+]
